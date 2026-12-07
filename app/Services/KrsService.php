@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\{Mahasiswa, Kelas, Kurikulum, Krs, KrsDetail, Roadmap, SemesterAkademik, User};
-use App\Support\Audit;
+use App\Models\{Kelas, Krs, KrsDetail, Mahasiswa, Roadmap, SemesterAkademik, User};
 use App\Notifications\StudyWorkflowNotification;
+use App\Support\Audit;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -13,16 +13,29 @@ class KrsService
 {
     public function __construct(private AcademicService $academic, private PlannerService $planner) {}
 
-    private function fail(string $message): never { throw ValidationException::withMessages(['krs' => $message]); }
+    private function fail(string $message): never
+    {
+        throw ValidationException::withMessages(['krs' => $message]);
+    }
 
     public function validateSelection(Mahasiswa $m, SemesterAkademik $term, array $ids, ?int $exclude = null, bool $requireOpen = true): Collection
     {
-        if (!$term->aktif || ($requireOpen && !$term->isOpen())) $this->fail('Periode pengisian KRS belum dibuka atau sudah ditutup.');
-        if ($m->status !== 'aktif') $this->fail('Mahasiswa tidak berstatus aktif.');
-        if (!$ids || count($ids) !== count(array_unique($ids))) $this->fail('Pilih kelas tanpa duplikasi.');
+        if (! $term->aktif || ($requireOpen && ! $term->isOpen())) {
+            $this->fail('Periode pengisian KRS belum dibuka atau sudah ditutup.');
+        }
+        if ($m->status !== 'aktif') {
+            $this->fail('Mahasiswa tidak berstatus aktif.');
+        }
+        if (! $ids || count($ids) !== count(array_unique($ids))) {
+            $this->fail('Pilih kelas tanpa duplikasi.');
+        }
         $classes = Kelas::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->with('mataKuliah.prasyarat')->get();
-        if ($classes->count() !== count($ids)) $this->fail('Kelas tidak ditemukan.');
-        if ($classes->pluck('mata_kuliah_id')->unique()->count() !== count($ids)) $this->fail('Satu mata kuliah hanya boleh dipilih satu kali.');
+        if ($classes->count() !== count($ids)) {
+            $this->fail('Kelas tidak ditemukan.');
+        }
+        if ($classes->pluck('mata_kuliah_id')->unique()->count() !== count($ids)) {
+            $this->fail('Satu mata kuliah hanya boleh dipilih satu kali.');
+        }
         $passed = $this->academic->passedIds($m);
         $priorPassed = $this->academic->passedIds($m, $term);
         $curriculumRows = app(CurriculumService::class)->effectiveRows($m);
@@ -36,16 +49,26 @@ class KrsService
             $this->fail('Jumlah SKS melebihi batas maksimum '.$limit.' SKS per semester berdasarkan IPS sebelumnya.');
         }
         foreach ($classes as $c) {
-            if ($c->semester_akademik_id !== $term->id || !in_array($c->mata_kuliah_id, $curriculum, true)) $this->fail('Kelas tidak sesuai semester aktif atau kurikulum.');
-            if ((int) $m->semester <= 2 && !in_array($c->mata_kuliah_id, $packageCourseIds, true)) {
+            if ($c->semester_akademik_id !== $term->id || ! in_array($c->mata_kuliah_id, $curriculum, true)) {
+                $this->fail('Kelas tidak sesuai semester aktif atau kurikulum.');
+            }
+            if ((int) $m->semester <= 2 && ! in_array($c->mata_kuliah_id, $packageCourseIds, true)) {
                 $this->fail('Mahasiswa semester '.$m->semester.' wajib mengambil mata kuliah paket kurikulum semester '.$m->semester.'.');
             }
-            if (in_array($c->mata_kuliah_id, $passed, true)) $this->fail($c->mataKuliah->nama.' sudah lulus.');
+            if (in_array($c->mata_kuliah_id, $passed, true)) {
+                $this->fail($c->mataKuliah->nama.' sudah lulus.');
+            }
             $eligibility = $this->academic->courseEligibility($m, (string) $c->mataKuliah->kode, (string) $c->mataKuliah->nama, (int) $c->mataKuliah->sks, $milestones);
-            if (! $eligibility['eligible']) $this->fail($eligibility['reason'] ?? 'Persyaratan akademik mata kuliah belum terpenuhi.');
-            if (array_diff($c->mataKuliah->prasyarat->pluck('id')->all(), $priorPassed)) $this->fail('Prasyarat '.$c->mataKuliah->nama.' harus lulus pada semester sebelumnya.');
+            if (! $eligibility['eligible']) {
+                $this->fail($eligibility['reason'] ?? 'Persyaratan akademik mata kuliah belum terpenuhi.');
+            }
+            if (array_diff($c->mataKuliah->prasyarat->pluck('id')->all(), $priorPassed)) {
+                $this->fail('Prasyarat '.$c->mataKuliah->nama.' harus lulus pada semester sebelumnya.');
+            }
             $occupied = KrsDetail::where('kelas_id', $c->id)->whereHas('krs', fn ($q) => $q->whereIn('status', ['submitted', 'approved'])->when($exclude, fn ($q) => $q->where('id', '!=', $exclude)))->count();
-            if ($occupied >= $c->kapasitas) $this->fail('Kelas '.$c->mataKuliah->nama.' sudah penuh.');
+            if ($occupied >= $c->kapasitas) {
+                $this->fail('Kelas '.$c->mataKuliah->nama.' sudah penuh.');
+            }
         }
         foreach ($classes as $i => $a) {
             foreach ($classes as $j => $b) {
@@ -54,15 +77,22 @@ class KrsService
                 }
             }
         }
+
         return $classes;
     }
 
     private function validateRoadmap(?Roadmap $roadmap, Mahasiswa $m, SemesterAkademik $term, Collection $classes): void
     {
-        if (!$roadmap || $roadmap->status !== 'approved') $this->fail('Roadmap terbaru harus disetujui Dosen PA sebelum pengajuan KRS.');
-        if (!$this->planner->isFresh($roadmap, $m, $term)) $this->fail('Roadmap tidak lagi sesuai data akademik. Buat dan ajukan rencana baru.');
+        if (! $roadmap || $roadmap->status !== 'approved') {
+            $this->fail('Roadmap terbaru harus disetujui Dosen PA sebelum pengajuan KRS.');
+        }
+        if (! $this->planner->isFresh($roadmap, $m, $term)) {
+            $this->fail('Roadmap tidak lagi sesuai data akademik. Buat dan ajukan rencana baru.');
+        }
         $recommended = $roadmap->details()->where('semester_target', $m->semester)->pluck('mata_kuliah_id')->all();
-        if (array_diff($classes->pluck('mata_kuliah_id')->all(), $recommended)) $this->fail('Pilihan KRS harus sesuai roadmap yang disetujui. Buat roadmap baru bila rencana berubah.');
+        if (array_diff($classes->pluck('mata_kuliah_id')->all(), $recommended)) {
+            $this->fail('Pilihan KRS harus sesuai roadmap yang disetujui. Buat roadmap baru bila rencana berubah.');
+        }
     }
 
     public function save(Mahasiswa $student, array $ids, bool $submit): Krs
@@ -71,11 +101,15 @@ class KrsService
             $m = Mahasiswa::lockForUpdate()->findOrFail($student->id);
             $term = $this->academic->activeTerm();
             $krs = Krs::where('mahasiswa_id', $m->id)->where('semester_akademik_id', $term->id)->lockForUpdate()->first();
-            if ($krs && !in_array($krs->status, ['draft', 'rejected'], true)) $this->fail('KRS sudah diajukan atau disetujui. Tarik pengajuan yang masih menunggu review sebelum mengedit.');
+            if ($krs && ! in_array($krs->status, ['draft', 'rejected'], true)) {
+                $this->fail('KRS sudah diajukan atau disetujui. Tarik pengajuan yang masih menunggu review sebelum mengedit.');
+            }
             $classes = $this->validateSelection($m, $term, $ids, $krs?->id);
             $roadmap = null;
             if ($submit) {
-                if (!$m->dosen_pa_id) $this->fail('Dosen PA belum ditetapkan. Hubungi admin akademik.');
+                if (! $m->dosen_pa_id) {
+                    $this->fail('Dosen PA belum ditetapkan. Hubungi admin akademik.');
+                }
                 $roadmap = Roadmap::where('mahasiswa_id', $m->id)->where('semester_akademik_id', $term->id)->latest('id')->first();
                 $this->validateRoadmap($roadmap, $m, $term, $classes);
             }
@@ -97,6 +131,7 @@ class KrsService
                     route('krs.show', $krs), 'krs', $krs->id,
                 ));
             }
+
             return $krs;
         }, 3);
     }
@@ -105,28 +140,38 @@ class KrsService
     public function fromRoadmap(User $user, Roadmap $record): Krs
     {
         return DB::transaction(function () use ($user, $record) {
-            $m=Mahasiswa::lockForUpdate()->findOrFail($record->mahasiswa_id);
-            abort_unless($user->role==='mahasiswa' && $m->user_id===$user->id,403);
-            $r=Roadmap::lockForUpdate()->findOrFail($record->id);$term=$this->academic->activeTerm();
-            $latest=Roadmap::where('mahasiswa_id',$m->id)->where('semester_akademik_id',$term->id)->max('id');
-            if($r->status!=='approved' || (int)$latest!==$r->id || !$this->planner->isFresh($r,$m,$term))$this->fail('Gunakan roadmap terbaru yang masih sesuai dan sudah disetujui PA.');
-            $details=$r->details()->where('semester_target',$m->semester)->get();
-            if($details->isEmpty() || $details->contains(fn($d)=>!$d->kelas_id))$this->fail('Roadmap tidak memiliki rekomendasi kelas semester aktif yang lengkap. Buat rencana baru setelah penawaran kelas tersedia.');
-            $this->planner->validateCurrentOfferings($r,$m,$term);
-            $ids=$details->pluck('kelas_id')->sort()->values()->all();
-            $existing=Krs::where('mahasiswa_id',$m->id)->where('semester_akademik_id',$term->id)->lockForUpdate()->first();
-            if($existing) {
-                if(!in_array($existing->status,['draft','rejected'],true))$this->fail('KRS sudah diajukan atau final. Draft tidak dapat menimpa KRS tersebut.');
-                if($existing->details()->pluck('kelas_id')->sort()->values()->all()===$ids) {
-                    $this->validateSelection($m,$term,$ids,$existing->id);
+            $m = Mahasiswa::lockForUpdate()->findOrFail($record->mahasiswa_id);
+            abort_unless($user->role === 'mahasiswa' && $m->user_id === $user->id, 403);
+            $r = Roadmap::lockForUpdate()->findOrFail($record->id);
+            $term = $this->academic->activeTerm();
+            $latest = Roadmap::where('mahasiswa_id', $m->id)->where('semester_akademik_id', $term->id)->max('id');
+            if ($r->status !== 'approved' || (int) $latest !== $r->id || ! $this->planner->isFresh($r, $m, $term)) {
+                $this->fail('Gunakan roadmap terbaru yang masih sesuai dan sudah disetujui PA.');
+            }
+            $details = $r->details()->where('semester_target', $m->semester)->get();
+            if ($details->isEmpty() || $details->contains(fn ($d) => ! $d->kelas_id)) {
+                $this->fail('Roadmap tidak memiliki rekomendasi kelas semester aktif yang lengkap. Buat rencana baru setelah penawaran kelas tersedia.');
+            }
+            $this->planner->validateCurrentOfferings($r, $m, $term);
+            $ids = $details->pluck('kelas_id')->sort()->values()->all();
+            $existing = Krs::where('mahasiswa_id', $m->id)->where('semester_akademik_id', $term->id)->lockForUpdate()->first();
+            if ($existing) {
+                if (! in_array($existing->status, ['draft', 'rejected'], true)) {
+                    $this->fail('KRS sudah diajukan atau final. Draft tidak dapat menimpa KRS tersebut.');
+                }
+                if ($existing->details()->pluck('kelas_id')->sort()->values()->all() === $ids) {
+                    $this->validateSelection($m, $term, $ids, $existing->id);
+
                     return $existing;
                 }
                 $this->fail('Draft KRS sudah berisi pilihan berbeda. Periksa dan ubah melalui halaman KRS; draft Anda tidak ditimpa otomatis.');
             }
-            $krs=$this->save($m,$ids,false);$krs->update(['roadmap_id'=>$r->id]);
-            Audit::record('krs.from_roadmap',$krs,['roadmap_id'=>$r->id]);
+            $krs = $this->save($m, $ids, false);
+            $krs->update(['roadmap_id' => $r->id]);
+            Audit::record('krs.from_roadmap', $krs, ['roadmap_id' => $r->id]);
+
             return $krs;
-        },3);
+        }, 3);
     }
 
     public function review(User $user, Krs $record, string $status, ?string $note): void
@@ -135,11 +180,19 @@ class KrsService
             $m = Mahasiswa::lockForUpdate()->findOrFail($record->mahasiswa_id);
             Access::advise($user, $m);
             $krs = Krs::lockForUpdate()->findOrFail($record->id);
-            if (!in_array($status, ['approved', 'rejected'], true)) $this->fail('Keputusan review tidak valid.');
-            if ($status === 'rejected' && !trim($note ?? '')) $this->fail('Catatan wajib untuk mengembalikan KRS.');
-            if ($krs->status !== 'submitted') $this->fail('KRS tidak sedang menunggu persetujuan.');
+            if (! in_array($status, ['approved', 'rejected'], true)) {
+                $this->fail('Keputusan review tidak valid.');
+            }
+            if ($status === 'rejected' && ! trim($note ?? '')) {
+                $this->fail('Catatan wajib untuk mengembalikan KRS.');
+            }
+            if ($krs->status !== 'submitted') {
+                $this->fail('KRS tidak sedang menunggu persetujuan.');
+            }
             if ($status === 'approved') {
-                if ((int) $krs->semester !== (int) $m->semester) $this->fail('Semester mahasiswa telah berubah. Kembalikan KRS untuk revisi.');
+                if ((int) $krs->semester !== (int) $m->semester) {
+                    $this->fail('Semester mahasiswa telah berubah. Kembalikan KRS untuk revisi.');
+                }
                 $classes = $this->validateSelection($m, $krs->term, $krs->details()->pluck('kelas_id')->all(), $krs->id, false);
                 $this->validateRoadmap($krs->roadmap, $m, $krs->term, $classes);
             }
@@ -153,6 +206,20 @@ class KrsService
                 'krs.'.$status, $status === 'approved' ? 'KRS disetujui' : 'KRS perlu revisi',
                 $message, route('krs.show', $krs), 'krs', $krs->id,
             ));
+
+            if ($status === 'approved') {
+                User::where('role', 'kaprodi')
+                    ->where(fn ($q) => $q->where('prodi_id', $m->prodi_id)->orWhereNull('prodi_id'))
+                    ->get()
+                    ->each(fn (User $kaprodi) => $kaprodi->notify(new StudyWorkflowNotification(
+                        'krs.approved',
+                        'KRS mahasiswa disetujui PA',
+                        'Dosen PA '.$user->name.' menyetujui KRS semester '.$krs->semester.' untuk '.$m->nama.' ('.$m->nim.').',
+                        route('krs.show', $krs),
+                        'krs',
+                        $krs->id,
+                    )));
+            }
         }, 3);
     }
 
@@ -162,7 +229,9 @@ class KrsService
             $m = Mahasiswa::lockForUpdate()->findOrFail($record->mahasiswa_id);
             abort_unless($user->role === 'mahasiswa' && $m->user_id === $user->id, 403);
             $krs = Krs::lockForUpdate()->findOrFail($record->id);
-            if ($krs->status !== 'submitted') $this->fail('Hanya KRS yang masih menunggu persetujuan yang dapat ditarik. KRS final tidak dapat diubah.');
+            if ($krs->status !== 'submitted') {
+                $this->fail('Hanya KRS yang masih menunggu persetujuan yang dapat ditarik. KRS final tidak dapat diubah.');
+            }
             $krs->update(['status' => 'draft', 'roadmap_id' => null, 'catatan' => null, 'approved_by' => null, 'approved_at' => null, 'submitted_at' => null]);
             Audit::record('krs.withdrawn', $krs);
             $m->loadMissing('dosenPA.user');
