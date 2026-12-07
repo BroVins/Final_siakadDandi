@@ -29,6 +29,7 @@ class KrsService
         if (! $ids || count($ids) !== count(array_unique($ids))) {
             $this->fail('Pilih kelas tanpa duplikasi.');
         }
+
         $classes = Kelas::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->with('mataKuliah.prasyarat')->get();
         if ($classes->count() !== count($ids)) {
             $this->fail('Kelas tidak ditemukan.');
@@ -36,44 +37,127 @@ class KrsService
         if ($classes->pluck('mata_kuliah_id')->unique()->count() !== count($ids)) {
             $this->fail('Satu mata kuliah hanya boleh dipilih satu kali.');
         }
+
         $passed = $this->academic->passedIds($m);
         $priorPassed = $this->academic->passedIds($m, $term);
         $curriculumRows = app(CurriculumService::class)->effectiveRows($m);
+        $curriculumByCourse = $curriculumRows->keyBy('mata_kuliah_id');
         $curriculum = $curriculumRows->pluck('mata_kuliah_id')->all();
-        $packageCourseIds = (int) $m->semester <= 2
-            ? $curriculumRows->where('semester', (int) $m->semester)->pluck('mata_kuliah_id')->all()
+
+        $studentSemester = (int) $m->semester;
+        $studentParity = $studentSemester % 2; // 1 = Ganjil, 0 = Genap
+
+        $packageCourseIds = $studentSemester <= 2
+            ? $curriculumRows->where('semester', $studentSemester)->pluck('mata_kuliah_id')->all()
             : [];
+
         $milestones = $this->academic->milestoneEligibility($m);
         $limit = $this->academic->limit($m, $term);
+
         if ($classes->sum(fn ($c) => $c->mataKuliah->sks) > $limit) {
             $this->fail('Jumlah SKS melebihi batas maksimum '.$limit.' SKS per semester berdasarkan IPS sebelumnya.');
         }
+
         foreach ($classes as $c) {
             if ($c->semester_akademik_id !== $term->id || ! in_array($c->mata_kuliah_id, $curriculum, true)) {
                 $this->fail('Kelas tidak sesuai semester aktif atau kurikulum.');
             }
-            if ((int) $m->semester <= 2 && ! in_array($c->mata_kuliah_id, $packageCourseIds, true)) {
-                $this->fail('Mahasiswa semester '.$m->semester.' wajib mengambil mata kuliah paket kurikulum semester '.$m->semester.'.');
+
+            $courseRow = $curriculumByCourse->get($c->mata_kuliah_id);
+            $courseSemester = (int) ($courseRow?->semester ?? 0);
+
+            // 1. Semester 1 & 2 wajib mengikuti paket kurikulum semester tersebut
+            if ($studentSemester <= 2 && ! in_array($c->mata_kuliah_id, $packageCourseIds, true)) {
+                $this->fail('Mahasiswa semester '.$studentSemester.' wajib mengambil mata kuliah paket kurikulum semester '.$studentSemester.'.');
             }
+
+            // 2. Semester 3 ke atas wajib mengikuti kesesuaian Ganjil-Ganjil / Genap-Genap
+            if ($studentSemester >= 3 && $courseSemester > 0 && ($courseSemester % 2) !== $studentParity) {
+                $parityLabel = $studentParity === 1 ? 'Ganjil' : 'Genap';
+                $this->fail('Mata kuliah '.$c->mataKuliah->nama.' (Semester '.$courseSemester.') tidak sesuai dengan semester '.$parityLabel.' saat ini.');
+            }
+
             if (in_array($c->mata_kuliah_id, $passed, true)) {
                 $this->fail($c->mataKuliah->nama.' sudah lulus.');
             }
+
             $eligibility = $this->academic->courseEligibility($m, (string) $c->mataKuliah->kode, (string) $c->mataKuliah->nama, (int) $c->mataKuliah->sks, $milestones);
             if (! $eligibility['eligible']) {
                 $this->fail($eligibility['reason'] ?? 'Persyaratan akademik mata kuliah belum terpenuhi.');
             }
+
             if (array_diff($c->mataKuliah->prasyarat->pluck('id')->all(), $priorPassed)) {
                 $this->fail('Prasyarat '.$c->mataKuliah->nama.' harus lulus pada semester sebelumnya.');
             }
+
             $occupied = KrsDetail::where('kelas_id', $c->id)->whereHas('krs', fn ($q) => $q->whereIn('status', ['submitted', 'approved'])->when($exclude, fn ($q) => $q->where('id', '!=', $exclude)))->count();
             if ($occupied >= $c->kapasitas) {
                 $this->fail('Kelas '.$c->mataKuliah->nama.' sudah penuh.');
             }
         }
+
+        // Cek bentrok jadwal
         foreach ($classes as $i => $a) {
             foreach ($classes as $j => $b) {
                 if ($j > $i && $a->hari === $b->hari && $a->mulai < $b->selesai && $a->selesai > $b->mulai) {
                     $this->fail('Jadwal '.$a->mataKuliah->nama.' bentrok dengan '.$b->mataKuliah->nama.'.');
+                }
+            }
+        }
+
+        // 3. Prioritas MK Wajib: tidak boleh ambil MK pilihan / MK semester atas jika ada MK wajib semester berjalan yang tersedia & muat SKS-nya
+        $selectedCourseIds = $classes->pluck('mata_kuliah_id')->all();
+        $hasOptionalOrUpperCourse = $classes->contains(function ($c) use ($curriculumByCourse, $studentSemester) {
+            $row = $curriculumByCourse->get($c->mata_kuliah_id);
+
+            return ! ($row?->status_wajib) || (int) ($row?->semester ?? 0) > $studentSemester;
+        });
+
+        if ($hasOptionalOrUpperCourse) {
+            $remainingSks = $limit - $classes->sum(fn ($c) => $c->mataKuliah->sks);
+
+            $requiredCandidates = $curriculumRows->filter(function ($row) use ($studentSemester, $studentParity, $passed, $selectedCourseIds, $priorPassed, $m, $milestones, $remainingSks) {
+                $course = $row->mataKuliah;
+                if (! $course || ! $row->status_wajib) {
+                    return false;
+                }
+                if ((int) $row->semester > $studentSemester) {
+                    return false;
+                }
+                if ($studentSemester >= 3 && ((int) $row->semester % 2) !== $studentParity) {
+                    return false;
+                }
+                if (in_array((int) $row->mata_kuliah_id, $passed, true) || in_array((int) $row->mata_kuliah_id, $selectedCourseIds, true)) {
+                    return false;
+                }
+                if ((int) $course->sks > $remainingSks) {
+                    return false;
+                }
+                if (array_diff($course->prasyarat->pluck('id')->all(), $priorPassed)) {
+                    return false;
+                }
+                $eligibility = $this->academic->courseEligibility($m, (string) $course->kode, (string) $course->nama, (int) $course->sks, $milestones);
+
+                return (bool) $eligibility['eligible'];
+            });
+
+            foreach ($requiredCandidates as $reqRow) {
+                $availableClasses = Kelas::where('semester_akademik_id', $term->id)
+                    ->where('mata_kuliah_id', $reqRow->mata_kuliah_id)
+                    ->get();
+
+                foreach ($availableClasses as $avail) {
+                    $occupied = KrsDetail::where('kelas_id', $avail->id)
+                        ->whereHas('krs', fn ($q) => $q->whereIn('status', ['submitted', 'approved'])->when($exclude, fn ($q) => $q->where('id', '!=', $exclude)))
+                        ->count();
+                    if ($occupied >= $avail->kapasitas) {
+                        continue;
+                    }
+
+                    $clashes = $classes->contains(fn ($chosen) => $chosen->hari === $avail->hari && $chosen->mulai < $avail->selesai && $chosen->selesai > $avail->mulai);
+                    if (! $clashes) {
+                        $this->fail('Mata kuliah wajib '.$reqRow->mataKuliah->nama.' harus diprioritaskan sebelum mengambil mata kuliah pilihan atau semester atas.');
+                    }
                 }
             }
         }
