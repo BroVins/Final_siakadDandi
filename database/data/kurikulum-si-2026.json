@@ -1,0 +1,570 @@
+{
+  "version": 2026,
+  "program": "Sistem Informasi",
+  "source_filename": "Ekivalensi 20230803013.pdf",
+  "source_sha256": "9646f261f35786f9d5cc86db0034acf64c2d8c68ca50cdc1762d14933387faaa",
+  "source_pages": 12,
+  "description": "Transkripsi katalog Kurikulum 2026 dari dokumen ekivalensi yang diberikan pengguna. Nama dan ejaan mengikuti sumber. Bukan daftar prasyarat, aturan kelulusan, atau bukti kelulusan mahasiswa.",
+  "not_provided": [
+    "Prasyarat resmi",
+    "Pemetaan ekivalensi 2012 ke 2026",
+    "Minimum SKS kelulusan",
+    "Kuota/jalur mata kuliah pilihan",
+    "Aturan kelompok Pendidikan Agama",
+    "Penawaran dan jadwal kelas"
+  ],
+  "courses": [
+    {
+      "kode": "CSF101",
+      "nama": "Dasar Sistem Informasi",
+      "sks": 3,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "CSF102",
+      "nama": "Algoritma dan Pemrograman",
+      "sks": 3,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "CSF103",
+      "nama": "Aljabar Linier dan Matriks",
+      "sks": 3,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "CSF104",
+      "nama": "Matematika Diskrit",
+      "sks": 3,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "MKU100",
+      "nama": "Pendidikan Agama",
+      "sks": 2,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "MKU101",
+      "nama": "Pendidikan Agama Islam",
+      "sks": 2,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "MKU102",
+      "nama": "Pendidikan Agama Kristen",
+      "sks": 2,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "MKU103",
+      "nama": "Pendidikan Agama Katolik",
+      "sks": 2,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "MKU104",
+      "nama": "Pendidikan Agama Hindu",
+      "sks": 2,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "MKU105",
+      "nama": "Pendidikan Agama Budha",
+      "sks": 2,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "MKU107",
+      "nama": "Pendidikan Pancasila",
+      "sks": 2,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "MKU111",
+      "nama": "General English",
+      "sks": 3,
+      "semester": 1,
+      "sifat": "Wajib",
+      "source_page": 3
+    },
+    {
+      "kode": "CIS201",
+      "nama": "Pemodelan Proses Bisnis",
+      "sks": 3,
+      "semester": 2,
+      "sifat": "Wajib",
+      "source_page": 4
+    },
+    {
+      "kode": "CIS202",
+      "nama": "Rekayasa Kebutuhan Bisnis dan Sistem",
+      "sks": 3,
+      "semester": 2,
+      "sifat": "Wajib",
+      "source_page": 4
+    },
+    {
+      "kode": "CSF201",
+      "nama": "Struktur Data",
+      "sks": 3,
+      "semester": 2,
+      "sifat": "Wajib",
+      "source_page": 4
+    },
+    {
+      "kode": "CSF202",
+      "nama": "Organisasi dan Arsitektur Komputer",
+      "sks": 3,
+      "semester": 2,
+      "sifat": "Wajib",
+      "source_page": 4
+    },
+    {
+      "kode": "MKU108",
+      "nama": "Pendidikan Kewarganegaraan",
+      "sks": 2,
+      "semester": 2,
+      "sifat": "Wajib",
+      "source_page": 4
+    },
+    {
+      "kode": "MKU109",
+      "nama": "Bahasa Indonesia",
+      "sks": 2,
+      "semester": 2,
+      "sifat": "Wajib",
+      "source_page": 4
+    },
+    {
+      "kode": "MKU201",
+      "nama": "Academic English",
+      "sks": 3,
+      "semester": 2,
+      "sifat": "Wajib",
+      "source_page": 4
+    },
+    {
+      "kode": "CIS301",
+      "nama": "Sistem Informasi Enterprise",
+      "sks": 3,
+      "semester": 3,
+      "sifat": "Wajib",
+      "source_page": 5
+    },
+    {
+      "kode": "CIS302",
+      "nama": "Manajemen Sumber Daya Informasi",
+      "sks": 3,
+      "semester": 3,
+      "sifat": "Wajib",
+      "source_page": 5
+    },
+    {
+      "kode": "CSF301",
+      "nama": "Jaringan Komputer",
+      "sks": 3,
+      "semester": 3,
+      "sifat": "Wajib",
+      "source_page": 5
+    },
+    {
+      "kode": "CSF302",
+      "nama": "Basis Data",
+      "sks": 3,
+      "semester": 3,
+      "sifat": "Wajib",
+      "source_page": 5
+    },
+    {
+      "kode": "CSF303",
+      "nama": "Pemrograman Berorientasi Objek",
+      "sks": 3,
+      "semester": 3,
+      "sifat": "Wajib",
+      "source_page": 5
+    },
+    {
+      "kode": "CSF304",
+      "nama": "Sistem Operasi",
+      "sks": 3,
+      "semester": 3,
+      "sifat": "Wajib",
+      "source_page": 5
+    },
+    {
+      "kode": "CSF305",
+      "nama": "Rekayasa Perangkat Lunak",
+      "sks": 3,
+      "semester": 3,
+      "sifat": "Wajib",
+      "source_page": 5
+    },
+    {
+      "kode": "CIS401",
+      "nama": "Transformasi Digital",
+      "sks": 3,
+      "semester": 4,
+      "sifat": "Wajib",
+      "source_page": 6
+    },
+    {
+      "kode": "CIS402",
+      "nama": "Manajemen Proyek Sistem Informasi",
+      "sks": 3,
+      "semester": 4,
+      "sifat": "Wajib",
+      "source_page": 6
+    },
+    {
+      "kode": "CIS403",
+      "nama": "Arsitektur Enterprise",
+      "sks": 3,
+      "semester": 4,
+      "sifat": "Wajib",
+      "source_page": 6
+    },
+    {
+      "kode": "CIS404",
+      "nama": "Analisis Perancangan Sistem Informasi",
+      "sks": 3,
+      "semester": 4,
+      "sifat": "Wajib",
+      "source_page": 6
+    },
+    {
+      "kode": "CSF401",
+      "nama": "Pemrograman Web",
+      "sks": 3,
+      "semester": 4,
+      "sifat": "Wajib",
+      "source_page": 6
+    },
+    {
+      "kode": "CSF402",
+      "nama": "Interaksi Manusia Komputer",
+      "sks": 3,
+      "semester": 4,
+      "sifat": "Wajib",
+      "source_page": 6
+    },
+    {
+      "kode": "MKU401",
+      "nama": "Kewirausahaan",
+      "sks": 3,
+      "semester": 4,
+      "sifat": "Wajib",
+      "source_page": 6
+    },
+    {
+      "kode": "CBI501",
+      "nama": "Business Intelegence",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Pilihan",
+      "source_page": 8
+    },
+    {
+      "kode": "CBI502",
+      "nama": "Manajemen Data Entreprise",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Pilihan",
+      "source_page": 8
+    },
+    {
+      "kode": "CEG501",
+      "nama": "Otomatisasi Proses Bisnis dan Robotika Proses",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Pilihan",
+      "source_page": 8
+    },
+    {
+      "kode": "CEG502",
+      "nama": "Entreprise Resource Planning",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Pilihan",
+      "source_page": 8
+    },
+    {
+      "kode": "CIS501",
+      "nama": "E-Business",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Wajib",
+      "source_page": 8
+    },
+    {
+      "kode": "CIS502",
+      "nama": "Visualisasi Data dan Analitik Informasi",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Wajib",
+      "source_page": 8
+    },
+    {
+      "kode": "CIS503",
+      "nama": "Evaluasi SI",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Wajib",
+      "source_page": 8
+    },
+    {
+      "kode": "CSF501",
+      "nama": "Statistika",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Wajib",
+      "source_page": 8
+    },
+    {
+      "kode": "CTS501",
+      "nama": "User Experience",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Pilihan",
+      "source_page": 8
+    },
+    {
+      "kode": "CUX501",
+      "nama": "Desain Sistem Interaktif",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Pilihan",
+      "source_page": 8
+    },
+    {
+      "kode": "MKU501",
+      "nama": "Perencanaan dan Implementasi Wirausaha",
+      "sks": 3,
+      "semester": 5,
+      "sifat": "Wajib",
+      "source_page": 8
+    },
+    {
+      "kode": "CBI601",
+      "nama": "Rekayasa Data dan Otomatisasi Pipeline",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Pilihan",
+      "source_page": 10
+    },
+    {
+      "kode": "CBI603",
+      "nama": "Analitik Keputusan dan Pemodelan Preskriptif",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Pilihan",
+      "source_page": 10
+    },
+    {
+      "kode": "CEG601",
+      "nama": "Manajemen Layanan Teknologi Informasi",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Pilihan",
+      "source_page": 10
+    },
+    {
+      "kode": "CEG602",
+      "nama": "Pengantar Perencanaan Strategi Informasi",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Pilihan",
+      "source_page": 10
+    },
+    {
+      "kode": "CEG603",
+      "nama": "Manajemen Layanan Entreprise",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Pilihan",
+      "source_page": 10
+    },
+    {
+      "kode": "CIS601",
+      "nama": "Isu Sosial, Etika AI dan keprofesian Sistem Informasi",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Wajib",
+      "source_page": 10
+    },
+    {
+      "kode": "CIS602",
+      "nama": "Tata Kelola dan Manajemen Risiko Teknologi Informasi",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Wajib",
+      "source_page": 10
+    },
+    {
+      "kode": "CIS603",
+      "nama": "Integrasi dan Kustomisasi ERP",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Wajib",
+      "source_page": 10
+    },
+    {
+      "kode": "CIS604",
+      "nama": "Keamanan Siber dan Infrastuktur",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Wajib",
+      "source_page": 10
+    },
+    {
+      "kode": "CSF517",
+      "nama": "Data Mining",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Pilihan",
+      "source_page": 10
+    },
+    {
+      "kode": "CSF601",
+      "nama": "Metodologi Penelitian",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Wajib",
+      "source_page": 10
+    },
+    {
+      "kode": "CTS602",
+      "nama": "Multimedia Programmming",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Pilihan",
+      "source_page": 10
+    },
+    {
+      "kode": "CTS603",
+      "nama": "Perancangan Aplikasi Mobile",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Pilihan",
+      "source_page": 10
+    },
+    {
+      "kode": "CUX601",
+      "nama": "Prototype Sistem Interaktif",
+      "sks": 3,
+      "semester": 6,
+      "sifat": "Pilihan",
+      "source_page": 10
+    },
+    {
+      "kode": "CBI701",
+      "nama": "Manajemen Kualitas Data",
+      "sks": 3,
+      "semester": 7,
+      "sifat": "Pilihan",
+      "source_page": 11
+    },
+    {
+      "kode": "CBI702",
+      "nama": "Analisis Data Bisnis",
+      "sks": 3,
+      "semester": 7,
+      "sifat": "Pilihan",
+      "source_page": 11
+    },
+    {
+      "kode": "CEG701",
+      "nama": "Arsitektur Enterprise Berbasis Cloud",
+      "sks": 3,
+      "semester": 7,
+      "sifat": "Pilihan",
+      "source_page": 11
+    },
+    {
+      "kode": "CEG702",
+      "nama": "Manajemen Perubahan Digital dan Transformasi",
+      "sks": 3,
+      "semester": 7,
+      "sifat": "Pilihan",
+      "source_page": 11
+    },
+    {
+      "kode": "CIK702",
+      "nama": "Teknologi Blockhain",
+      "sks": 3,
+      "semester": 7,
+      "sifat": "Pilihan",
+      "source_page": 11
+    },
+    {
+      "kode": "CIS701",
+      "nama": "Capstone Project ERP",
+      "sks": 4,
+      "semester": 7,
+      "sifat": "Wajib",
+      "source_page": 11
+    },
+    {
+      "kode": "CIS702",
+      "nama": "IT Risk Management",
+      "sks": 3,
+      "semester": 7,
+      "sifat": "Wajib",
+      "source_page": 11
+    },
+    {
+      "kode": "CSF701",
+      "nama": "Seminar Proposal",
+      "sks": 3,
+      "semester": 7,
+      "sifat": "Wajib",
+      "source_page": 11
+    },
+    {
+      "kode": "CSF702",
+      "nama": "Magang",
+      "sks": 15,
+      "semester": 7,
+      "sifat": "Wajib",
+      "source_page": 11
+    },
+    {
+      "kode": "CUX701",
+      "nama": "Arsitektur Informasi dan Strategi Konten",
+      "sks": 3,
+      "semester": 7,
+      "sifat": "Pilihan",
+      "source_page": 11
+    },
+    {
+      "kode": "CSF801",
+      "nama": "Skripsi",
+      "sks": 6,
+      "semester": 8,
+      "sifat": "Wajib",
+      "source_page": 12
+    }
+  ]
+}

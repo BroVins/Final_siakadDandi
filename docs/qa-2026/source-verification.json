@@ -1,0 +1,24 @@
+{
+  "source_filename": "Ekivalensi 20230803013.pdf",
+  "source_sha256": "9646f261f35786f9d5cc86db0034acf64c2d8c68ca50cdc1762d14933387faaa",
+  "method": "Embedded PDF text extraction; no OCR; exact list comparison, preserving source spelling and page/semester positions. Source page images were also inspected during development.",
+  "rows": 69,
+  "rows_per_semester": {
+    "1": 12,
+    "2": 7,
+    "3": 7,
+    "4": 7,
+    "5": 11,
+    "6": 14,
+    "7": 10,
+    "8": 1
+  },
+  "catalog_gross_credits_not_graduation_requirement": 214,
+  "checks": {
+    "source_hash_matches": true,
+    "exact_rows_match": true,
+    "row_count_69": true,
+    "unique_codes": true
+  },
+  "passed": true
+}

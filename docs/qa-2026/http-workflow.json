@@ -1,0 +1,208 @@
+{
+  "mode": "Real HTTP via requests; Laravel local environment; file sessions; CSRF active; isolated SQLite via QA-only FFI adapter. Not browser navigation and not native PDO.",
+  "checks": 50,
+  "failures": 0,
+  "duration_seconds": 2.409,
+  "results": [
+    {
+      "name": "Anonymous planner redirects to login",
+      "passed": true
+    },
+    {
+      "name": "Missing CSRF returns 419",
+      "passed": true
+    },
+    {
+      "name": "Login mahasiswa with real session cookie",
+      "passed": true
+    },
+    {
+      "name": "Student page /dashboard",
+      "passed": true
+    },
+    {
+      "name": "Student page /planner",
+      "passed": true
+    },
+    {
+      "name": "Student page /krs",
+      "passed": true
+    },
+    {
+      "name": "Student page /nilai",
+      "passed": true
+    },
+    {
+      "name": "Student page /jadwal",
+      "passed": true
+    },
+    {
+      "name": "Student page /biodata",
+      "passed": true
+    },
+    {
+      "name": "Student page /skripsi",
+      "passed": true
+    },
+    {
+      "name": "Student page /pembayaran",
+      "passed": true
+    },
+    {
+      "name": "Invalid target shows actionable validation",
+      "passed": true
+    },
+    {
+      "name": "Generate saved 2026 roadmap",
+      "passed": true
+    },
+    {
+      "name": "Same request key reuses same roadmap",
+      "passed": true
+    },
+    {
+      "name": "Same request key refuses changed payload",
+      "passed": true
+    },
+    {
+      "name": "Student submits roadmap to PA",
+      "passed": true
+    },
+    {
+      "name": "Login nadia with real session cookie",
+      "passed": true
+    },
+    {
+      "name": "Another student cannot export roadmap",
+      "passed": true
+    },
+    {
+      "name": "Student cannot act as PA",
+      "passed": true
+    },
+    {
+      "name": "Login dosen with real session cookie",
+      "passed": true
+    },
+    {
+      "name": "PA approves submitted roadmap",
+      "passed": true
+    },
+    {
+      "name": "Approved plan exposes safe KRS handoff",
+      "passed": true
+    },
+    {
+      "name": "Authorized snapshot CSV is downloadable",
+      "passed": true
+    },
+    {
+      "name": "Approved roadmap becomes draft KRS",
+      "passed": true
+    },
+    {
+      "name": "Repeated handoff is safe",
+      "passed": true
+    },
+    {
+      "name": "Draft carries six exact recommended classes",
+      "passed": true
+    },
+    {
+      "name": "Student submits selected KRS",
+      "passed": true
+    },
+    {
+      "name": "PA finalizes KRS",
+      "passed": true
+    },
+    {
+      "name": "Final schedule contains approved course",
+      "passed": true
+    },
+    {
+      "name": "First-year student must choose one religion option",
+      "passed": true
+    },
+    {
+      "name": "Login admin with real session cookie",
+      "passed": true
+    },
+    {
+      "name": "Admin can safely reimport existing catalog",
+      "passed": true
+    },
+    {
+      "name": "dosen page /dashboard",
+      "passed": true
+    },
+    {
+      "name": "dosen page /mengajar",
+      "passed": true
+    },
+    {
+      "name": "dosen page /laporan",
+      "passed": true
+    },
+    {
+      "name": "dosen page /jadwal",
+      "passed": true
+    },
+    {
+      "name": "dosen page /skripsi",
+      "passed": true
+    },
+    {
+      "name": "admin page /dashboard",
+      "passed": true
+    },
+    {
+      "name": "admin page /kurikulum-2026",
+      "passed": true
+    },
+    {
+      "name": "admin page /master/mahasiswa",
+      "passed": true
+    },
+    {
+      "name": "admin page /master/kurikulum",
+      "passed": true
+    },
+    {
+      "name": "admin page /master/mata-kuliah",
+      "passed": true
+    },
+    {
+      "name": "admin page /laporan",
+      "passed": true
+    },
+    {
+      "name": "admin page /pembayaran",
+      "passed": true
+    },
+    {
+      "name": "Login keuangan with real session cookie",
+      "passed": true
+    },
+    {
+      "name": "Finance dashboard",
+      "passed": true
+    },
+    {
+      "name": "Finance cannot access planner",
+      "passed": true
+    },
+    {
+      "name": "Login kaprodi with real session cookie",
+      "passed": true
+    },
+    {
+      "name": "Head of program reports",
+      "passed": true
+    },
+    {
+      "name": "Head can inspect roadmap",
+      "passed": true
+    }
+  ]
+}

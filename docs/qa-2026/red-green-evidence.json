@@ -1,0 +1,103 @@
+{
+  "description": "Recorded failing tests before relevant fixes; final passing evidence is in final-suite/http-workflow/dom-layout. Intermediate HTML/stack traces omitted.",
+  "red_stages": [
+    {
+      "stage": "red-curriculum",
+      "tests": 12,
+      "failures": 12,
+      "failed_test_names": [
+        "Tests\\Feature\\Curriculum2026Test::test_import_preserves_all_sixty_nine_source_rows_and_special_credit_values",
+        "Tests\\Feature\\Curriculum2026Test::test_import_is_idempotent_and_does_not_delete_legacy_curriculum",
+        "Tests\\Feature\\Curriculum2026Test::test_import_does_not_fabricate_prerequisites_or_student_grades",
+        "Tests\\Feature\\Curriculum2026Test::test_source_version_scopes_curriculum_separately_from_legacy",
+        "Tests\\Feature\\Curriculum2026Test::test_religion_choice_is_required_instead_of_scheduling_all_six",
+        "Tests\\Feature\\Curriculum2026Test::test_plan_contains_only_one_religion_course_and_no_implicit_elective",
+        "Tests\\Feature\\Curriculum2026Test::test_elective_must_belong_to_active_curriculum_and_be_elective",
+        "Tests\\Feature\\Curriculum2026Test::test_fixed_request_key_is_idempotent_and_rejects_different_payload",
+        "Tests\\Feature\\Curriculum2026Test::test_changing_curriculum_version_invalidates_old_plan",
+        "Tests\\Feature\\Curriculum2026Test::test_master_allows_fifteen_credit_internship",
+        "Tests\\Feature\\Curriculum2026Test::test_curriculum_page_contains_source_catalog_and_guided_flow",
+        "Tests\\Feature\\Curriculum2026Test::test_only_admin_can_import_curriculum_through_web"
+      ]
+    },
+    {
+      "stage": "red-default-demo",
+      "tests": 14,
+      "failures": 14,
+      "failed_test_names": [
+        "Tests\\Feature\\Planner2026WorkflowTest::test_fresh_demo_uses_real_catalog_but_only_synthetic_published_grades",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_every_catalog_row_matches_the_pdf_transcription",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_target_eight_reports_unplaced_internship_without_exceeding_limits",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_target_ten_with_one_elective_reaches_configured_credit_goal",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_no_elective_is_invented_to_hide_a_credit_shortfall",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_new_student_must_explicitly_choose_a_religion_course",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_new_student_receives_seven_current_courses_and_exactly_one_religion",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_full_2026_roadmap_review_draft_submit_final_workflow",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_second_religion_class_cannot_be_added_to_krs",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_multiple_passed_religion_alternatives_do_not_inflate_credits",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_conflicting_source_code_does_not_get_silently_overwritten",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_pa_rejection_requires_note_and_student_can_withdraw_submission",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_current_recommendations_never_repeat_passed_courses",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_all_student_pages_render_with_versioned_curriculum"
+      ]
+    },
+    {
+      "stage": "red-engine",
+      "tests": 8,
+      "failures": 7,
+      "failed_test_names": [
+        "Tests\\Unit\\Planner2026EngineTest::test_future_courses_do_not_jump_before_recommended_semester_when_enabled",
+        "Tests\\Unit\\Planner2026EngineTest::test_filler_electives_do_not_displace_credits_already_covered_by_remaining_required_courses",
+        "Tests\\Unit\\Planner2026EngineTest::test_selected_elective_is_kept_even_when_credit_target_is_already_met",
+        "Tests\\Unit\\Planner2026EngineTest::test_internship_fifteen_credits_never_exceeds_capacity",
+        "Tests\\Unit\\Planner2026EngineTest::test_engine_returns_empty_semesters_and_explains_unoffered_courses",
+        "Tests\\Unit\\Planner2026EngineTest::test_incomplete_target_reports_credit_gap_without_claiming_feasibility",
+        "Tests\\Unit\\Planner2026EngineTest::test_course_larger_than_limit_remains_visible_as_unresolved"
+      ]
+    },
+    {
+      "stage": "red-final-safety",
+      "tests": 136,
+      "failures": 5,
+      "failed_test_names": [
+        "Tests\\Feature\\Curriculum2026Test::test_import_refuses_a_changed_source_curriculum_row",
+        "Tests\\Feature\\Curriculum2026Test::test_master_cannot_relabel_a_source_backed_course",
+        "Tests\\Feature\\Curriculum2026Test::test_master_cannot_move_imported_course_to_another_semester",
+        "Tests\\Feature\\PlannerHandoffTest::test_changed_class_time_requires_a_new_plan_even_without_a_collision",
+        "Tests\\Feature\\PlannerHandoffTest::test_changed_room_after_approval_blocks_automatic_handoff"
+      ]
+    },
+    {
+      "stage": "red-handoff",
+      "tests": 6,
+      "failures": 5,
+      "failed_test_names": [
+        "Tests\\Feature\\PlannerHandoffTest::test_approved_roadmap_creates_exact_class_draft_once",
+        "Tests\\Feature\\PlannerHandoffTest::test_draft_or_stale_roadmap_cannot_bypass_pa_handoff",
+        "Tests\\Feature\\PlannerHandoffTest::test_other_student_cannot_export_or_use_a_roadmap",
+        "Tests\\Feature\\PlannerHandoffTest::test_owner_can_export_snapshot_as_csv",
+        "Tests\\Feature\\PlannerHandoffTest::test_snapshot_is_not_rewritten_when_course_label_changes"
+      ]
+    },
+    {
+      "stage": "red-validation-return",
+      "tests": 16,
+      "failures": 2,
+      "failed_test_names": [
+        "Tests\\Feature\\Planner2026WorkflowTest::test_invalid_target_preserves_electives_without_crashing_the_return_page",
+        "Tests\\Feature\\Planner2026WorkflowTest::test_malformed_elective_input_returns_a_usable_validation_page"
+      ]
+    },
+    {
+      "stage": "mobile-workflow-visibility",
+      "checks": 12,
+      "failures": 1,
+      "failed_check_names": [
+        "All five workflow links fit viewport at 360px"
+      ]
+    }
+  ],
+  "final_suite": "final-suite.json",
+  "final_http": "http-workflow.json",
+  "final_dom": "dom-layout.json"
+}

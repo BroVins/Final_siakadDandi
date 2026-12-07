@@ -1,0 +1,22 @@
+SIAKAD · SMART STUDY PLANNER 2026
+Revisi 5 Desember 2026
+
+1. Baca README.md untuk instalasi lokal dan alur utama.
+2. Panduan mahasiswa/PA/admin: docs/PANDUAN_SMART_STUDY_PLANNER_2026.md.
+   Workflow, notifikasi, dan kontrol akses: docs/SMART_STUDY_PLANNER_WORKFLOW.md.
+3. Hasil dan batas pengujian: docs/PENGUJIAN.md; bukti di docs/qa-2026/.
+4. Lokal baru: php scripts/check-platform.php sqlite; composer install;
+   php scripts/setup.php --demo; php artisan serve.
+5. Demo baru memakai katalog 2026 dan data akademik sintetis berlabel demo.
+6. Upgrade: backup; pertahankan .env/APP_KEY/storage lama; jalankan migrasi.
+   Impor melalui menu Kurikulum 2026 lalu tetapkan tahun mahasiswa secara sadar.
+   Jangan memakai migrate:fresh atau menimpa nilai untuk memaksa ekivalensi.
+7. .env asli, database, sesi, log, dan kredensial pribadi tidak disertakan.
+8. Hasil 144 tes / 971 assertion adalah hasil historis sebelum revisi 5 Desember.
+   Status aktual revisi: 112 PHP lint dan 18 pemeriksaan PlannerEngine mandiri lulus.
+   PHPUnit dan build aset belum dijalankan karena vendor/node_modules serta Composer
+   tidak tersedia pada sesi revisi. Lihat docs/PENGUJIAN.md untuk rincian.
+9. Produksi: ikuti docs/DEPLOYMENT.md dan verifikasi staging terlebih dahulu.
+10. Pembaruan 5 Desember: aturan 24 SKS, milestone Sempro/TA, grafik prioritas, standar konversi magang, dan arsip/pemulihan jadwal kelas.
+11. Audit perubahan: docs/AUDIT_DAN_PERBAIKAN_2026-12-05.md.
+12. SHA256SUMS berisi checksum file paket, tidak termasuk dirinya sendiri.

@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Notifications;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Notification;
+
+class StudyWorkflowNotification extends Notification
+{
+    use Queueable;
+
+    public function __construct(
+        public readonly string $event,
+        public readonly string $title,
+        public readonly string $message,
+        public readonly string $url,
+        public readonly string $entityType,
+        public readonly int $entityId,
+    ) {}
+
+    public function via(object $notifiable): array
+    {
+        return ['database'];
+    }
+
+    public function toDatabase(object $notifiable): array
+    {
+        return [
+            'event' => $this->event,
+            'title' => $this->title,
+            'message' => $this->message,
+            'url' => $this->url,
+            'entity_type' => $this->entityType,
+            'entity_id' => $this->entityId,
+        ];
+    }
+}

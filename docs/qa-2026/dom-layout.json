@@ -1,0 +1,125 @@
+{
+  "mode": "Chromium offline DOM/layout only using sanitized HTTP-rendered HTML and local assets. All browser networking blocked. Not full browser end-to-end.",
+  "checks": 29,
+  "failures": 0,
+  "javascript_errors": [],
+  "duration_seconds": 6.995,
+  "results": [
+    {
+      "name": "Five explicit workflow steps",
+      "passed": true
+    },
+    {
+      "name": "Desktop no horizontal page overflow",
+      "passed": true
+    },
+    {
+      "name": "Catalog anchor expands details",
+      "passed": true
+    },
+    {
+      "name": "Code search locates 15-credit internship",
+      "passed": true
+    },
+    {
+      "name": "No-result message is visible",
+      "passed": true
+    },
+    {
+      "name": "Reset restores all 69 entries",
+      "passed": true
+    },
+    {
+      "name": "Combined filters show four semester-seven mandatory courses",
+      "passed": true
+    },
+    {
+      "name": "Elective selection updates total",
+      "passed": true
+    },
+    {
+      "name": "Print preparation expands all semester cards",
+      "passed": true
+    },
+    {
+      "name": "Print restores collapsed state",
+      "passed": true
+    },
+    {
+      "name": "Planner layout has no page overflow at 360px",
+      "passed": true
+    },
+    {
+      "name": "All five workflow links fit viewport at 360px",
+      "passed": true
+    },
+    {
+      "name": "Planner layout has no page overflow at 390px",
+      "passed": true
+    },
+    {
+      "name": "All five workflow links fit viewport at 390px",
+      "passed": true
+    },
+    {
+      "name": "Mobile navigation opens with accessible state",
+      "passed": true
+    },
+    {
+      "name": "Planner layout has no page overflow at 768px",
+      "passed": true
+    },
+    {
+      "name": "All five workflow links fit viewport at 768px",
+      "passed": true
+    },
+    {
+      "name": "KRS initially displays 18 selected credits",
+      "passed": true
+    },
+    {
+      "name": "Clear KRS empties selection and disables submit",
+      "passed": true
+    },
+    {
+      "name": "Recommended-class action selects six classes",
+      "passed": true
+    },
+    {
+      "name": "Valid recommendations enable submit",
+      "passed": true
+    },
+    {
+      "name": "Client conflict warning disables submission",
+      "passed": true
+    },
+    {
+      "name": "KRS mobile table scroll does not overflow page",
+      "passed": true
+    },
+    {
+      "name": "planner-empty desktop no overflow",
+      "passed": true
+    },
+    {
+      "name": "planner-approved desktop no overflow",
+      "passed": true
+    },
+    {
+      "name": "planner-review desktop no overflow",
+      "passed": true
+    },
+    {
+      "name": "curriculum-admin desktop no overflow",
+      "passed": true
+    },
+    {
+      "name": "schedule-final desktop no overflow",
+      "passed": true
+    },
+    {
+      "name": "No uncaught JavaScript exceptions",
+      "passed": true
+    }
+  ]
+}

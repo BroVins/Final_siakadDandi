@@ -1,0 +1,22 @@
+SUMBER REVISI 20 NOVEMBER 2026
+
+1. siakad.zip yang diberikan pengguna: source Laravel/Blade/JavaScript,
+   lock dependensi, aset, vendor, dan fitur awal.
+2. Ekivalensi 20230803013.pdf: 12 halaman, katalog Kurikulum 2026
+   program studi Sistem Informasi. Transkripsi 69 entri tersedia di
+   database/data/kurikulum-si-2026.json dengan hash SHA-256 dan halaman sumber.
+3. PDF tidak menyediakan prasyarat resmi, minimum kelulusan, kuota/peminatan,
+   aturan kelompok Agama, jadwal kelas, atau padanan ekivalensi.
+   Asumsi/config operasional dipisahkan dari data sumber.
+4. PDF asli/identitas/transkrip tidak disalin sebagai data mahasiswa demo.
+
+Dokumen operasional:
+- README.md dan BACA_DULU.txt: mulai menggunakan paket.
+- docs/PANDUAN_SMART_STUDY_PLANNER_2026.md: langkah mahasiswa, PA, admin.
+- docs/PENGUJIAN.md dan docs/qa-2026/: hasil dan batas QA aktual.
+- docs/DEPLOYMENT.md: instalasi, upgrade, dan gerbang staging.
+- docs/CAKUPAN.md dan docs/ARSITEKTUR.md: fitur, service, dan invariant.
+- CHANGELOG.md: revisi terbaru dan riwayat perubahan sebelumnya.
+
+Versi lock bukan pernyataan bahwa dependensi bebas kerentanan.
+Tidak ada integrasi eksternal atau hasil native CI yang dibuat-buat.

@@ -1,0 +1,7 @@
+{
+  "php_files": 106,
+  "php_failures": [],
+  "javascript_syntax_passed": true,
+  "compiled_assets_match_source": true,
+  "scope": "Distributed application, migration, test and helper source; excludes vendor and generated caches."
+}
