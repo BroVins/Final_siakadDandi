@@ -29,6 +29,16 @@ class Kelas extends Model
         ];
     }
 
+    public function getMulaiAttribute(?string $value): ?string
+    {
+        return $value !== null ? substr($value, 0, 5) : null;
+    }
+
+    public function getSelesaiAttribute(?string $value): ?string
+    {
+        return $value !== null ? substr($value, 0, 5) : null;
+    }
+
     public function mataKuliah() { return $this->belongsTo(MataKuliah::class, 'mata_kuliah_id'); }
     public function dosen() { return $this->belongsTo(Dosen::class); }
     public function term() { return $this->belongsTo(SemesterAkademik::class, 'semester_akademik_id'); }
