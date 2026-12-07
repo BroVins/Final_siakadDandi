@@ -16,13 +16,6 @@ class PlannerService
         throw ValidationException::withMessages(['roadmap' => $message]);
     }
 
-    /**
-     * Normalize nested maps before hashing so database JSON key ordering
-     * cannot make an unchanged academic context appear stale.
-     *
-     * Lists are deliberately left in their original order because their
-     * order can be meaningful (for example, ordered planner selections).
-     */
     private function canonicalizeForHash(mixed $value): mixed
     {
         if (! is_array($value)) {
@@ -40,151 +33,151 @@ class PlannerService
         return $value;
     }
 
-public function fingerprint(Mahasiswa $student, SemesterAkademik $term): string
-{
-    $student->load('prodi');
+    public function fingerprint(Mahasiswa $student, SemesterAkademik $term): string
+    {
+        $student->load('prodi');
 
-    $courses = $this->curriculum
-        ->query($student)
-        ->with('mataKuliah.prasyarat')
-        ->orderBy('mata_kuliah_id')
-        ->get()
-        ->map(fn ($k) => [
-            (int) $k->mata_kuliah_id,
-            (int) $k->semester,
-            (bool) $k->status_wajib,
-            (int) $k->mataKuliah->sks,
-            (string) $k->mataKuliah->kode,
-            (string) $k->mataKuliah->nama,
-            $k->choice_group,
-            $k->mataKuliah->prasyarat
-                ->pluck('id')
-                ->map(fn ($id) => (int) $id)
-                ->sort(SORT_NUMERIC)
-                ->values()
-                ->all(),
-        ])
-        ->all();
+        $courses = $this->curriculum
+            ->query($student)
+            ->with('mataKuliah.prasyarat')
+            ->orderBy('mata_kuliah_id')
+            ->get()
+            ->map(fn ($k) => [
+                (int) $k->mata_kuliah_id,
+                (int) $k->semester,
+                (bool) $k->status_wajib,
+                (int) $k->mataKuliah->sks,
+                (string) $k->mataKuliah->kode,
+                (string) $k->mataKuliah->nama,
+                $k->choice_group,
+                $k->mataKuliah->prasyarat
+                    ->pluck('id')
+                    ->map(fn ($id) => (int) $id)
+                    ->sort(SORT_NUMERIC)
+                    ->values()
+                    ->all(),
+            ])
+            ->all();
 
-    $passed = array_map(
-        'intval',
-        $this->academic->passedIds($student)
-    );
-
-    $prior = array_map(
-        'intval',
-        $this->academic->passedIds($student, $term)
-    );
-
-    sort($passed, SORT_NUMERIC);
-    sort($prior, SORT_NUMERIC);
-
-    $payload = [
-        'student' => [
-            (int) $student->id,
-            (int) $student->prodi_id,
-            (int) $student->semester,
-            (int) $student->kurikulum_tahun,
-        ],
-        'program' => [
-            (int) $student->prodi->sks_lulus,
-            (int) $student->prodi->batas_semester,
-        ],
-        'term' => [
-            (int) $term->id,
-            (string) $term->tahun_akademik,
-            (string) $term->periode,
-            $term->krs_mulai->toDateString(),
-        ],
-        'curriculum' => $courses,
-        'passed' => $passed,
-        'prior_passed' => $prior,
-        'limit' => (int) $this->academic->limit($student, $term),
-        'preferences' => $student->planner_preferences,
-        'future_limit' => config('academic.max_sks_per_semester', 24),
-        'milestones' => config('academic.milestones'),
-        'passing_points' => config('academic.passing_points'),
-    ];
-
-    return hash(
-        'sha256',
-        json_encode($this->canonicalizeForHash($payload), JSON_THROW_ON_ERROR)
-    );
-}
-
-public function isFresh(
-    Roadmap $roadmap,
-    Mahasiswa $student,
-    SemesterAkademik $term
-): bool {
-    return (int) $roadmap->semester_akademik_id === (int) $term->id
-        && (int) $roadmap->semester_mulai === (int) $student->semester
-        && is_string($roadmap->context_hash)
-        && hash_equals(
-            $roadmap->context_hash,
-            $this->fingerprint($student, $term)
+        $passed = array_map(
+            'intval',
+            $this->academic->passedIds($student)
         );
-}
 
-public function classOptions(
-    Mahasiswa $student,
-    SemesterAkademik $term,
-    ?Krs $registered = null
-): array {
-    $fixed = $registered
-        ? $registered->details()
-            ->pluck('kelas_id', 'mata_kuliah_id')
-            ->map(fn ($id) => (int) $id)
-            ->all()
-        : [];
+        $prior = array_map(
+            'intval',
+            $this->academic->passedIds($student, $term)
+        );
 
-    $classes = Kelas::where('semester_akademik_id', $term->id)
-        ->whereIn(
-            'mata_kuliah_id',
-            $this->curriculum->query($student)->select('mata_kuliah_id')
-        )
-        ->withCount([
-            'enrollments as reserved_count' => fn ($q) =>
-                $q->whereHas(
-                    'krs',
-                    fn ($q) => $q->whereIn('status', [
-                        'submitted',
-                        'approved',
-                    ])->where('mahasiswa_id', '!=', $student->id)
-                ),
-        ])
-        ->orderBy('id')
-        ->get();
+        sort($passed, SORT_NUMERIC);
+        sort($prior, SORT_NUMERIC);
 
-    $options = [];
-
-    foreach ($classes as $class) {
-        $classId = (int) $class->id;
-        $courseId = (int) $class->mata_kuliah_id;
-        $reservedCount = (int) $class->reserved_count;
-        $capacity = (int) $class->kapasitas;
-
-        if ($reservedCount >= $capacity) {
-            continue;
-        }
-
-        if (
-            isset($fixed[$courseId])
-            && $fixed[$courseId] !== $classId
-        ) {
-            continue;
-        }
-
-        $options[$courseId][] = [
-            'id' => $classId,
-            'hari' => $class->hari,
-            'mulai' => $class->mulai,
-            'selesai' => $class->selesai,
+        $payload = [
+            'student' => [
+                (int) $student->id,
+                (int) $student->prodi_id,
+                (int) $student->semester,
+                (int) $student->kurikulum_tahun,
+            ],
+            'program' => [
+                (int) $student->prodi->sks_lulus,
+                (int) $student->prodi->batas_semester,
+            ],
+            'term' => [
+                (int) $term->id,
+                (string) $term->tahun_akademik,
+                (string) $term->periode,
+                $term->krs_mulai->toDateString(),
+            ],
+            'curriculum' => $courses,
+            'passed' => $passed,
+            'prior_passed' => $prior,
+            'limit' => (int) $this->academic->limit($student, $term),
+            'preferences' => $student->planner_preferences,
+            'future_limit' => config('academic.max_sks_per_semester', 24),
+            'milestones' => config('academic.milestones'),
+            'passing_points' => config('academic.passing_points'),
         ];
+
+        return hash(
+            'sha256',
+            json_encode($this->canonicalizeForHash($payload), JSON_THROW_ON_ERROR)
+        );
     }
 
-    return $options;
-}
+    public function isFresh(
+        Roadmap $roadmap,
+        Mahasiswa $student,
+        SemesterAkademik $term
+    ): bool {
+        return (int) $roadmap->semester_akademik_id === (int) $term->id
+            && (int) $roadmap->semester_mulai === (int) $student->semester
+            && is_string($roadmap->context_hash)
+            && hash_equals(
+                $roadmap->context_hash,
+                $this->fingerprint($student, $term)
+            );
+    }
+
+    public function classOptions(
+        Mahasiswa $student,
+        SemesterAkademik $term,
+        ?Krs $registered = null
+    ): array {
+        $fixed = $registered
+            ? $registered->details()
+                ->pluck('kelas_id', 'mata_kuliah_id')
+                ->map(fn ($id) => (int) $id)
+                ->all()
+            : [];
+
+        $classes = Kelas::where('semester_akademik_id', $term->id)
+            ->whereIn(
+                'mata_kuliah_id',
+                $this->curriculum->query($student)->select('mata_kuliah_id')
+            )
+            ->withCount([
+                'enrollments as reserved_count' => fn ($q) =>
+                    $q->whereHas(
+                        'krs',
+                        fn ($q) => $q->whereIn('status', [
+                            'submitted',
+                            'approved',
+                        ])->where('mahasiswa_id', '!=', $student->id)
+                    ),
+            ])
+            ->orderBy('id')
+            ->get();
+
+        $options = [];
+
+        foreach ($classes as $class) {
+            $classId = (int) $class->id;
+            $courseId = (int) $class->mata_kuliah_id;
+            $reservedCount = (int) $class->reserved_count;
+            $capacity = (int) $class->kapasitas;
+
+            if ($reservedCount >= $capacity) {
+                continue;
+            }
+
+            if (
+                isset($fixed[$courseId])
+                && $fixed[$courseId] !== $classId
+            ) {
+                continue;
+            }
+
+            $options[$courseId][] = [
+                'id' => $classId,
+                'hari' => $class->hari,
+                'mulai' => $class->mulai,
+                'selesai' => $class->selesai,
+            ];
+        }
+
+        return $options;
+    }
 
     public function validateCurrentOfferings(Roadmap $roadmap, Mahasiswa $student, SemesterAkademik $term): void
     {
@@ -195,7 +188,6 @@ public function classOptions(
         $classes=Kelas::whereIn('id',$details->pluck('kelas_id')->filter())->get()->keyBy('id');
         foreach($details as $detail) {
             $snapshot=$snapshots->get($detail->mata_kuliah_id);$class=$classes->get($detail->kelas_id);
-            // Capacity is live; the timetable the student reviewed must remain unchanged.
             if($snapshot && $detail->kelas_id) {
                 if(!$class)$this->fail('Kelas rekomendasi tidak tersedia. Buat roadmap baru.');
                 foreach(['class_label'=>'nama','class_day'=>'hari','class_start'=>'mulai','class_end'=>'selesai','class_room'=>'ruang'] as $key=>$field) {
@@ -205,7 +197,6 @@ public function classOptions(
                 }
             }
         }
-        // Validate the classes the student actually reviewed, not a silently substituted timetable.
         foreach($details as $detail) {
             if($detail->kelas_id) $options[$detail->mata_kuliah_id]=array_values(array_filter($options[$detail->mata_kuliah_id]??[],fn($slot)=>$slot['id']===$detail->kelas_id));
         }
@@ -213,6 +204,7 @@ public function classOptions(
             $this->fail('Ketersediaan atau jadwal kelas berubah. Buat roadmap baru sebelum pengajuan atau persetujuan.');
         }
     }
+
     public function generate(Mahasiswa $student, int $target, array $preferences=[], ?string $requestKey=null): Roadmap
     {
         return DB::transaction(function()use($student,$target,$preferences,$requestKey){
@@ -234,8 +226,6 @@ public function classOptions(
                 json_encode($this->canonicalizeForHash($requestPayload), JSON_THROW_ON_ERROR)
             );
 
-            // Accept hashes created by the previous implementation for
-            // already-existing idempotency keys during the transition.
             $legacyRequestHash = hash(
                 'sha256',
                 json_encode([$target, $preferences, $m->kurikulum_tahun], JSON_THROW_ON_ERROR)
@@ -271,7 +261,7 @@ public function classOptions(
                     'semester'=>(int)$k->semester,'required'=>(bool)$k->status_wajib,
                     'selected'=>in_array((int)$k->mata_kuliah_id,$preferences['elective_ids'],true),
                     'prerequisites'=>$k->mataKuliah->prasyarat->pluck('id')->map(fn($id)=>(int)$id)->all(),
-                    'eligible'=>$eligibility['eligible'],'eligibility_reason'=>$eligibility['reason'],
+                    'eligible'=>$eligibility['eligible'],'eligibility_reason'=>$eligibility['reason'],'milestone'=>$eligibility['milestone'],
                 ];
             })->all();
             $registered=Krs::where('mahasiswa_id',$m->id)->where('semester_akademik_id',$term->id)->whereIn('status',['submitted','approved'])->first();
@@ -305,6 +295,7 @@ public function classOptions(
             return $roadmap;
         },3);
     }
+
     public function submit(User $user, Roadmap $record): void
     {
         DB::transaction(function()use($user,$record){
@@ -326,6 +317,7 @@ public function classOptions(
             ));
         },3);
     }
+
     public function review(User $user, Roadmap $record, string $status, ?string $note): void
     {
         DB::transaction(function()use($user,$record,$status,$note){
@@ -351,6 +343,7 @@ public function classOptions(
             ));
         },3);
     }
+
     public function withdraw(User $user, Roadmap $record): void
     {
         DB::transaction(function()use($user,$record){

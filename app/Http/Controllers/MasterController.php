@@ -10,7 +10,7 @@ class MasterController extends Controller {
  public function index(Request $r,string $entity) {
   $r->validate(['q'=>'nullable|string|max:100','include_deleted'=>'nullable|boolean']);
   $spec=MasterRegistry::get($entity);$q=$spec['model']::query();
-  if($entity==='kelas' && $r->boolean('include_deleted'))$q->withTrashed();
+  if($entity==='kelas' && $r->boolean('include_deleted'))$q->withTrashed()->orderByRaw('deleted_at IS NULL ASC');
   if($r->filled('q') && $spec['search']) { $term=mb_substr($r->string('q'),0,100);$q->where(function($q)use($spec,$term){foreach($spec['search'] as $f)$q->orWhere($f,'like','%'.$term.'%');}); }
   if($r->filled('q') && $entity==='kurikulum'){
    $term=mb_substr($r->string('q'),0,100);
@@ -54,7 +54,18 @@ class MasterController extends Controller {
     [$start,$end]=array_map('intval',explode('/',$data['tahun_akademik']));
     if($end!==$start+1)$this->error('Tahun akademik harus berurutan, misalnya 2026/2027.');
    }
-   if($entity==='kurikulum')$data['tahun']=(int)($data['tahun']??$record->tahun??0);
+   if($entity==='mata-kuliah' && $id){
+    $is2026Source = ($record->source_sha256 ?? null) || ($record->source_code ?? null) || \App\Models\Kurikulum::where('mata_kuliah_id', $id)->where('tahun', 2026)->exists();
+    if($is2026Source && ($record->nama !== $data['nama'] || $record->kode !== $data['kode'] || (int)$record->sks !== (int)$data['sks'] || (int)$record->semester !== (int)$data['semester'] || $record->jenis !== $data['jenis'])){
+     $this->error('Mata kuliah yang berasal dari katalog sumber tidak dapat diubah.');
+    }
+   }
+   if($entity==='kurikulum'){
+    $data['tahun']=(int)($data['tahun']??$record->tahun??0);
+    if($id && (int)$record->tahun === 2026){
+     $this->error('Kurikulum hasil impor 2026 tidak dapat diubah.');
+    }
+   }
    if($entity==='mahasiswa'){
     $data['kurikulum_tahun']=(int)($data['kurikulum_tahun']??$record->kurikulum_tahun??0);
     if($data['kurikulum_tahun'] && !\App\Models\Kurikulum::where('prodi_id',$data['prodi_id'])->where('tahun',$data['kurikulum_tahun'])->exists())$this->error('Kurikulum tahun tersebut belum tersedia untuk prodi mahasiswa. Impor terlebih dahulu.');

@@ -37,7 +37,7 @@ class PlannerEngine
                 $prerequisiteCredits=$semester===$start?$priorPassed:array_keys($known);
                 if (array_diff($course['prerequisites'],$prerequisiteCredits)) return false;
                 $fixed=$semester===$start && $fixedCurrent!==null && in_array($course['id'],$fixedCurrent,true);
-                if (!$fixed && !($course['eligible'] ?? true)) return false;
+                if ($semester === $start && !$fixed && !($course['eligible'] ?? true)) return false;
                 if (!$fixed && ($preferences['respect_recommended']??false) && $course['semester']>$semester) return false;
                 if ($semester===$start) return in_array($course['id'],$offered,true) && ($fixedCurrent===null || $fixed);
                 return ($course['semester']%2)===(($startParity+$semester-$start)%2);
@@ -46,7 +46,6 @@ class PlannerEngine
             $selected=[]; $indexes=[]; $assignment=[];
             foreach ($available as $course) {
                 $fixed=$semester===$start && $fixedCurrent!==null && in_array($course['id'],$fixedCurrent,true);
-                // Reserve the credit contribution of all remaining required / explicitly selected courses.
                 $essentialCredits=array_sum(array_map(fn($c)=>isset($needed[$c['id']])?$c['sks']:0,$remaining));
                 if (!$fixed && !isset($needed[$course['id']]) && ($earned+$essentialCredits >= $requiredCredits || !($preferences['fill_electives']??true))) continue;
                 if ($course['sks']>$capacity) continue;
@@ -74,7 +73,7 @@ class PlannerEngine
         foreach ($remaining as $course) {
             if (!isset($needed[$course['id']])) continue;
             $code='horizon'; $reason='Belum mendapat slot dalam target semester. Perpanjang target atau tinjau penawaran bersama PA.';
-            if (!($course['eligible'] ?? true)) { $code='eligibility';$reason=$course['eligibility_reason']??'Persyaratan akademik untuk mata kuliah ini belum terpenuhi.'; }
+            if ($start === $target && !($course['eligible'] ?? true)) { $code='eligibility';$reason=$course['eligibility_reason']??'Persyaratan akademik untuk mata kuliah ini belum terpenuhi.'; }
             elseif (array_diff($course['prerequisites'],array_keys($known))) { $code='prerequisite';$reason='Prasyarat belum terpenuhi atau tidak tersedia dalam kurikulum.'; }
             elseif ($course['sks']>max($currentLimit,$futureLimit)) { $code='capacity';$reason='SKS mata kuliah melebihi batas beban simulasi. Periksa batas SKS bersama PA.'; }
             elseif (($preferences['respect_recommended']??false) && $course['semester']>$target) { $code='recommended_semester';$reason='Semester anjuran berada setelah target yang dipilih.'; }

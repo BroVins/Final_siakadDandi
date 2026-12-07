@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -51,9 +50,8 @@ return new class extends Migration
         | Kelas aktif     = 1
         | Kelas terarsip  = NULL
         |
-        | MySQL mengizinkan beberapa NULL dalam UNIQUE INDEX.
-        | Dengan demikian, nama kelas aktif tetap unik, tetapi nama
-        | kelas yang sudah diarsipkan dapat digunakan kembali.
+        | MySQL dan SQLite mengizinkan beberapa NULL dalam UNIQUE INDEX.
+        | Menggunakan CASE WHEN agar deterministik dan kompatibel lintas database.
         |
         */
 
@@ -63,7 +61,7 @@ return new class extends Migration
             Schema::table('kelas', function (Blueprint $table) use ($activeUniqueColumn) {
                 $table->unsignedTinyInteger($activeUniqueColumn)
                     ->nullable()
-                    ->storedAs('IF(deleted_at IS NULL, 1, NULL)');
+                    ->storedAs('CASE WHEN deleted_at IS NULL THEN 1 ELSE NULL END');
             });
         }
 
