@@ -26,5 +26,16 @@ return [
         ['min' => 45, 'grade' => 'D', 'points' => 1],
         ['min' => 0, 'grade' => 'E', 'points' => 0],
     ],
+    'passing_points' => 2.0,
+    'religion_alternatives' => ['MKU100', 'MKU101', 'MKU102', 'MKU103', 'MKU104', 'MKU105'],
+    'max_sks_per_semester' => 24,
+    'first_semester_limit' => 20,
+    'future_semester_limit' => 20,
+    'ips_limits' => [
+        ['min' => 3.50, 'max_sks' => 24],
+        ['min' => 3.00, 'max_sks' => 21],
+        ['min' => 2.50, 'max_sks' => 18],
+        ['min' => 0.00, 'max_sks' => 15],
+    ],
     'demo_password' => env('DEMO_PASSWORD', 'DemoSiakad2026!'),
 ];

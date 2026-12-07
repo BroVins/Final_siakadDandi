@@ -25,11 +25,21 @@ class KrsService
         if ($classes->pluck('mata_kuliah_id')->unique()->count() !== count($ids)) $this->fail('Satu mata kuliah hanya boleh dipilih satu kali.');
         $passed = $this->academic->passedIds($m);
         $priorPassed = $this->academic->passedIds($m, $term);
-        $curriculum = app(CurriculumService::class)->effectiveRows($m)->pluck('mata_kuliah_id')->all();
+        $curriculumRows = app(CurriculumService::class)->effectiveRows($m);
+        $curriculum = $curriculumRows->pluck('mata_kuliah_id')->all();
+        $packageCourseIds = (int) $m->semester <= 2
+            ? $curriculumRows->where('semester', (int) $m->semester)->pluck('mata_kuliah_id')->all()
+            : [];
         $milestones = $this->academic->milestoneEligibility($m);
-        if ($classes->sum(fn ($c) => $c->mataKuliah->sks) > $this->academic->limit($m, $term)) $this->fail('Jumlah SKS melebihi batas maksimum 24 SKS per semester.');
+        $limit = $this->academic->limit($m, $term);
+        if ($classes->sum(fn ($c) => $c->mataKuliah->sks) > $limit) {
+            $this->fail('Jumlah SKS melebihi batas maksimum '.$limit.' SKS per semester berdasarkan IPS sebelumnya.');
+        }
         foreach ($classes as $c) {
             if ($c->semester_akademik_id !== $term->id || !in_array($c->mata_kuliah_id, $curriculum, true)) $this->fail('Kelas tidak sesuai semester aktif atau kurikulum.');
+            if ((int) $m->semester <= 2 && !in_array($c->mata_kuliah_id, $packageCourseIds, true)) {
+                $this->fail('Mahasiswa semester '.$m->semester.' wajib mengambil mata kuliah paket kurikulum semester '.$m->semester.'.');
+            }
             if (in_array($c->mata_kuliah_id, $passed, true)) $this->fail($c->mataKuliah->nama.' sudah lulus.');
             $eligibility = $this->academic->courseEligibility($m, (string) $c->mataKuliah->kode, (string) $c->mataKuliah->nama, (int) $c->mataKuliah->sks, $milestones);
             if (! $eligibility['eligible']) $this->fail($eligibility['reason'] ?? 'Persyaratan akademik mata kuliah belum terpenuhi.');

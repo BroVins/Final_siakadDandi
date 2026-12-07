@@ -14,12 +14,28 @@ class AcademicService
             ->with('mataKuliah')->get()->sortByDesc('bobot')->unique('mata_kuliah_id')->values();
     }
 
+    private function resolveCurriculum(Mahasiswa $m): Collection
+    {
+        $curriculum = app(CurriculumService::class)->query($m)->get();
+
+        if ($curriculum->isEmpty() && empty($m->kurikulum_tahun) && $m->prodi_id) {
+            $latestYear = Kurikulum::where('prodi_id', $m->prodi_id)->max('tahun');
+            if ($latestYear) {
+                $curriculum = Kurikulum::where('prodi_id', $m->prodi_id)
+                    ->where('tahun', $latestYear)
+                    ->get();
+            }
+        }
+
+        return $curriculum;
+    }
+
     public function summary(Mahasiswa $m): array
     {
         $rows = $this->transcript($m);
         $attempted = $rows->sum(fn ($n) => $n->mataKuliah->sks);
         $passed = $rows->filter(fn ($n) => $n->bobot >= config('academic.passing_points'));
-        $curriculum = app(CurriculumService::class)->query($m)->get();
+        $curriculum = $this->resolveCurriculum($m);
         $ids = $curriculum->pluck('mata_kuliah_id');
         $religion = $curriculum->where('choice_group', 'agama')->pluck('mata_kuliah_id');
         $groupPassed = $passed->whereIn('mata_kuliah_id', $religion);
@@ -64,10 +80,47 @@ class AcademicService
         return $sks ? round($rows->sum(fn ($n) => $n->bobot * $n->mataKuliah->sks) / $sks, 2) : null;
     }
 
-    /** The system-wide rule is a hard ceiling of 24 SKS for every semester. */
     public function limit(Mahasiswa $m, SemesterAkademik $term): int
     {
-        return min(24, max(1, (int) config('academic.max_sks_per_semester', 24)));
+        $maxCeiling = (int) config('academic.max_sks_per_semester', 24);
+        $semester = (int) $m->semester;
+
+        // Semester 1 dan 2 mengikuti total SKS paket kurikulum di semester tersebut
+        if ($semester <= 2) {
+            $curriculumSks = app(CurriculumService::class)
+                ->effectiveRows($m)
+                ->where('semester', $semester)
+                ->sum(fn ($row) => (int) ($row->mataKuliah->sks ?? 0));
+
+            if ($curriculumSks > 0) {
+                return min($maxCeiling, $curriculumSks);
+            }
+
+            return min($maxCeiling, (int) config('academic.package_semester_limit', 20));
+        }
+
+        // Mulai semester 3 ke atas, hitung berdasarkan IPS semester sebelumnya
+        $previousTerm = SemesterAkademik::where('krs_mulai', '<', $term->krs_mulai->toDateString())
+            ->orderByDesc('krs_mulai')
+            ->first();
+
+        $lastIps = $previousTerm ? $this->ips($m, $previousTerm->id) : null;
+
+        if ($lastIps === null) {
+            return min($maxCeiling, (int) config('academic.package_semester_limit', 20));
+        }
+
+        if ($lastIps > 3.50) {
+            return $maxCeiling;
+        }
+
+        foreach (config('academic.ips_limits', []) as $rule) {
+            if ($lastIps >= (float) $rule['min']) {
+                return min($maxCeiling, max(1, (int) $rule['max_sks']));
+            }
+        }
+
+        return min($maxCeiling, 15);
     }
 
     public function grade(float $score): array
