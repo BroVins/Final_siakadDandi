@@ -130,15 +130,74 @@ window.addEventListener('beforeprint', () => {
 window.addEventListener('afterprint', () => {printDetails.forEach(([el, open]) => {el.open = open;});});
 document.querySelector('[data-error-summary]')?.focus({preventScroll: false});
 
-
-// Interactive course-priority chart: expand a category and filter the visible groups.
+// Interactive course-priority line chart: filter by semester (clicking SVG nodes or pill buttons) and status.
 document.querySelectorAll('[data-priority-chart]').forEach(root => {
+  let activeSem = 'all';
+  let activeStatus = 'all';
+
   const filter = root.querySelector('[data-priority-filter]');
-  const rows = [...root.querySelectorAll('[data-priority-item]')];
+  const semButtons = [...root.querySelectorAll('[data-sem-btn]')];
+  const semNodes = [...root.querySelectorAll('[data-sem-node]')];
+  const courseRows = [...root.querySelectorAll('[data-course-row]')];
+  const emptyMsg = root.querySelector('[data-empty-filter]');
+  const infoTitle = root.querySelector('[data-info-title]');
+  const infoDetail = root.querySelector('[data-info-detail]');
+  const defaultTitle = infoTitle?.textContent || '';
+  const defaultDetail = infoDetail?.textContent || '';
+
   const update = () => {
-    const selected = filter?.value || 'all';
-    rows.forEach(row => { row.hidden = selected !== 'all' && row.dataset.priorityStatus !== selected; });
+    let visibleCount = 0;
+    courseRows.forEach(row => {
+      const matchSem = activeSem === 'all' || row.dataset.courseSem === String(activeSem);
+      const matchStatus = activeStatus === 'all' || row.dataset.courseStatus === activeStatus;
+      const show = matchSem && matchStatus;
+      row.hidden = !show;
+      if (show) visibleCount++;
+    });
+
+    if (emptyMsg) {
+      emptyMsg.hidden = visibleCount > 0;
+    }
+
+    semButtons.forEach(btn => {
+      const isSelected = btn.dataset.semBtn === String(activeSem);
+      btn.classList.toggle('secondary', !isSelected);
+      btn.style.background = isSelected ? '#2563eb' : '';
+      btn.style.color = isSelected ? '#ffffff' : '';
+      btn.style.borderColor = isSelected ? '#2563eb' : '';
+    });
+
+    const activeNode = semNodes.find(n => n.dataset.semester === String(activeSem));
+    if (infoTitle && infoDetail) {
+      if (activeNode) {
+        infoTitle.textContent = `Filter Aktif: ${activeNode.dataset.label}`;
+        infoDetail.textContent = `Target Rencana: ${activeNode.dataset.planned} SKS · MK Wajib: ${activeNode.dataset.wajib} SKS · Sudah Lulus: ${activeNode.dataset.lulus} SKS (${visibleCount} MK ditampilkan)`;
+      } else {
+        infoTitle.textContent = defaultTitle;
+        infoDetail.textContent = defaultDetail;
+      }
+    }
   };
-  filter?.addEventListener('change', update);
+
+  semButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeSem = btn.dataset.semBtn;
+      update();
+    });
+  });
+
+  semNodes.forEach(node => {
+    node.addEventListener('click', () => {
+      const clickedSem = node.dataset.semester;
+      activeSem = activeSem === clickedSem ? 'all' : clickedSem;
+      update();
+    });
+  });
+
+  filter?.addEventListener('change', () => {
+    activeStatus = filter.value || 'all';
+    update();
+  });
+
   update();
 });
